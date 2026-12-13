@@ -39,7 +39,7 @@
         <div class="col-md-6"><strong>Primera vez en un campamento</strong><br>{{ $inscripcion->primera_vez ? 'Sí' : 'No' }}</div>
       </div>
       <hr><h5 class="card-title">Contacto de emergencia</h5>
-      <div class="row g-3"><div class="col-md-6"><strong>Nombre</strong><br>{{ $inscripcion->encargado_nombre }}</div><div class="col-md-6"><strong>Teléfono</strong><br>{{ $inscripcion->encargado_telefono }}</div></div>
+      <div class="row g-3"><div class="col-md-6"><strong>Nombre</strong><br>{{ $inscripcion->encargado_nombre ?: 'No aplica (mayor de edad)' }}</div><div class="col-md-6"><strong>Teléfono</strong><br>{{ $inscripcion->encargado_telefono ?: 'No aplica (mayor de edad)' }}</div></div>
       <hr><h5 class="card-title">Salud</h5>
       <p><strong>Alergias:</strong> {{ $inscripcion->tiene_alergias ? 'Sí' : 'No' }}</p>
       @if($inscripcion->tiene_alergias)<div class="alert alert-warning mb-0">{{ $inscripcion->alergias }}</div>@endif

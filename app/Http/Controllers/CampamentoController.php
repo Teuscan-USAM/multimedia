@@ -64,8 +64,18 @@ class CampamentoController extends Controller
             'iglesia' => ['nullable', 'required_if:pertenece_iglesia,1', 'string', 'max:255'],
             'departamento_catalogo_id' => ['nullable', 'required_if:pertenece_iglesia,1', 'integer', 'exists:departamento_catalogo,id'],
             'primera_vez' => ['required', 'boolean'],
-            'encargado_nombre' => ['required', 'string', 'max:255'],
-            'encargado_telefono' => ['required', 'string', 'max:40'],
+            'encargado_nombre' => [
+                'nullable',
+                'required_if:edad,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
+                'string',
+                'max:255',
+            ],
+            'encargado_telefono' => [
+                'nullable',
+                'required_if:edad,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
+                'string',
+                'max:40',
+            ],
             'tiene_alergias' => ['required', 'boolean'],
             'alergias' => ['nullable', 'required_if:tiene_alergias,1', 'string', 'max:1000'],
         ]);
@@ -81,6 +91,11 @@ class CampamentoController extends Controller
 
         if (! $data['tiene_alergias']) {
             $data['alergias'] = null;
+        }
+
+        if ((int) $data['edad'] >= 18) {
+            $data['encargado_nombre'] = null;
+            $data['encargado_telefono'] = null;
         }
 
         CampamentoInscripcion::create($data);
@@ -173,8 +188,18 @@ class CampamentoController extends Controller
             'iglesia' => ['nullable', 'required_if:pertenece_iglesia,1', 'string', 'max:255'],
             'departamento_catalogo_id' => ['nullable', 'required_if:pertenece_iglesia,1', 'integer', 'exists:departamento_catalogo,id'],
             'primera_vez' => ['required', 'boolean'],
-            'encargado_nombre' => ['required', 'string', 'max:255'],
-            'encargado_telefono' => ['required', 'string', 'max:40'],
+            'encargado_nombre' => [
+                'nullable',
+                'required_if:edad,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
+                'string',
+                'max:255',
+            ],
+            'encargado_telefono' => [
+                'nullable',
+                'required_if:edad,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17',
+                'string',
+                'max:40',
+            ],
             'tiene_alergias' => ['required', 'boolean'],
             'alergias' => ['nullable', 'required_if:tiene_alergias,1', 'string', 'max:1000'],
         ]);
@@ -188,6 +213,11 @@ class CampamentoController extends Controller
         }
         if (! $data['tiene_alergias']) {
             $data['alergias'] = null;
+        }
+
+        if ((int) $data['edad'] >= 18) {
+            $data['encargado_nombre'] = null;
+            $data['encargado_telefono'] = null;
         }
 
         $inscripcion->update($data);

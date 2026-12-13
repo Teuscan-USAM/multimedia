@@ -77,7 +77,7 @@
               <td>{{ $inscripcion->distrito?->nombre ?? '' }}</td>
               <td>{{ $inscripcion->iglesia ?? 'No indicada' }}</td>
               <td>{{ $inscripcion->departamentoCatalogo?->nombre ?? 'No indicado' }}</td>
-              <td>{{ $inscripcion->encargado_nombre }}<br><small>{{ $inscripcion->encargado_telefono }}</small></td>
+              <td>{{ $inscripcion->encargado_nombre ?: 'No aplica' }}<br><small>{{ $inscripcion->encargado_telefono ?: 'Mayor de edad' }}</small></td>
               <td>{{ $inscripcion->created_at?->format('d/m/Y H:i') }}</td>
               <td><a class="btn btn-sm btn-outline-primary" href="{{ route('campamento.show', $inscripcion) }}">Ver ficha</a></td>
             </tr>

@@ -80,11 +80,18 @@
           <div class="full"><label>¿Es la primera vez que participa en un campamento? <span>*</span></label><div class="choice"><label><input type="radio" name="primera_vez" value="1" {{ old('primera_vez') === '1' ? 'checked' : '' }} required> Sí</label><label><input type="radio" name="primera_vez" value="0" {{ old('primera_vez') === '0' ? 'checked' : '' }}> No</label></div><div class="client-error error" data-for="primera_vez"></div>@error('primera_vez')<div class="error">{{ $message }}</div>@enderror</div>
         </div>
       </section>
-      <section class="card">
-        <h2>Contacto de emergencia</h2><p class="section-help">Especialmente importante para participantes menores de edad.</p>
-        <div class="grid">
-          <div><label for="encargado_nombre">Nombre de padre, madre o encargado <span>*</span></label><input id="encargado_nombre" name="encargado_nombre" value="{{ old('encargado_nombre', $inscripcion?->encargado_nombre) }}" required>@error('encargado_nombre')<div class="error">{{ $message }}</div>@enderror</div>
-          <div><label for="encargado_telefono">Número de teléfono del encargado <span>*</span></label><input id="encargado_telefono" name="encargado_telefono" value="{{ old('encargado_telefono', $inscripcion?->encargado_telefono) }}" required>@error('encargado_telefono')<div class="error">{{ $message }}</div>@enderror</div>
+      <section class="card" id="contacto-emergencia">
+        <h2>Contacto de emergencia</h2>
+        <p class="section-help" id="contacto-emergencia-help">Completa los datos de tu padre, madre o encargado.</p>
+        <div id="contacto-emergencia-menor" class="alert" style="display:none;background:#fff6dd;color:#725a16" role="status">
+          Es menor de edad: debe agregar los datos del padre, madre o encargado o agrega 'x' para no dejar vacio los campos.
+        </div>
+        <div id="contacto-emergencia-adulto" class="alert" style="display:none;background:#edf5f1;color:#18583d" role="status">
+          Para participantes mayores de edad no es necesario agregar un contacto de emergencia.
+        </div>
+        <div class="grid" id="contacto-emergencia-fields">
+          <div><label for="encargado_nombre">Nombre de padre, madre o encargado <span id="encargado_nombre_requerido">*</span></label><input id="encargado_nombre" name="encargado_nombre" value="{{ old('encargado_nombre', $inscripcion?->encargado_nombre) }}">@error('encargado_nombre')<div class="error">{{ $message }}</div>@enderror</div>
+          <div><label for="encargado_telefono">Número de teléfono del encargado <span id="encargado_telefono_requerido">*</span></label><input id="encargado_telefono" name="encargado_telefono" value="{{ old('encargado_telefono', $inscripcion?->encargado_telefono) }}">@error('encargado_telefono')<div class="error">{{ $message }}</div>@enderror</div>
         </div>
       </section>
       <section class="card">
@@ -174,8 +181,55 @@
         return true;
       };
 
-      fechaNacimiento.addEventListener('change', validarEdad);
+      fechaNacimiento.addEventListener('change', () => {
+        if (fechaNacimiento.value) {
+          edad.value = calcularEdad(fechaNacimiento.value);
+          validarEdad();
+          actualizarContactoEmergencia();
+        }
+      });
       edad.addEventListener('input', validarEdad);
+
+      const contactoEmergencia = document.getElementById('contacto-emergencia');
+      const contactoEmergenciaFields = document.getElementById('contacto-emergencia-fields');
+      const encargadoNombre = document.getElementById('encargado_nombre');
+      const encargadoTelefono = document.getElementById('encargado_telefono');
+      const mensajeMenor = document.getElementById('contacto-emergencia-menor');
+      const mensajeAdulto = document.getElementById('contacto-emergencia-adulto');
+      const estrellaNombre = document.getElementById('encargado_nombre_requerido');
+      const estrellaTelefono = document.getElementById('encargado_telefono_requerido');
+
+      const actualizarContactoEmergencia = () => {
+        let edadActual = Number(edad.value);
+
+        if (fechaNacimiento.value && edadActual === 0) {
+          edadActual = calcularEdad(fechaNacimiento.value);
+        }
+
+        const esMenor = edadActual >= 0 && edadActual < 18;
+
+        if (edad.value === '') {
+          contactoEmergencia.hidden = true;
+          return;
+        }
+
+        contactoEmergencia.hidden = false;
+        mensajeMenor.style.display = esMenor ? 'block' : 'none';
+        mensajeAdulto.style.display = esMenor ? 'none' : 'block';
+        contactoEmergenciaFields.hidden = !esMenor;
+        encargadoNombre.required = esMenor;
+        encargadoTelefono.required = esMenor;
+        estrellaNombre.style.display = esMenor ? 'inline' : 'none';
+        estrellaTelefono.style.display = esMenor ? 'inline' : 'none';
+
+        if (!esMenor) {
+          encargadoNombre.value = '';
+          encargadoTelefono.value = '';
+        }
+      };
+
+      edad.addEventListener('input', actualizarContactoEmergencia);
+      actualizarContactoEmergencia();
 
       const form = document.querySelector('form');
       form.addEventListener('submit', (event) => {
