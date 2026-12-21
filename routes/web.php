@@ -65,6 +65,10 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'Checkrol:admin'])->group(function () {
     Route::get('/campamento/inscripciones', [CampamentoController::class, 'index'])->name('campamento.index');
     Route::get('/campamento/inscripciones/alergias/pdf', [CampamentoController::class, 'allergiesPdf'])->name('campamento.alergias.pdf');
+    Route::get('/campamento/inscripciones/staff-2026', [CampamentoController::class, 'staff2026'])->name('campamento.staff2026');
+    Route::get('/campamento/inscripciones/iglesia/pdf', [CampamentoController::class, 'churchPdf'])->name('campamento.iglesia.pdf');
+    Route::get('/campamento/inscripciones/mujeres', [CampamentoController::class, 'mujeres'])->name('campamento.mujeres');
+    Route::get('/campamento/inscripciones/hombres', [CampamentoController::class, 'hombres'])->name('campamento.hombres');
     Route::get('/campamento/inscripciones/{inscripcion}/editar', [CampamentoController::class, 'edit'])->name('campamento.edit');
     Route::put('/campamento/inscripciones/{inscripcion}', [CampamentoController::class, 'update'])->name('campamento.update');
     Route::delete('/campamento/inscripciones/{inscripcion}', [CampamentoController::class, 'destroy'])->name('campamento.destroy');

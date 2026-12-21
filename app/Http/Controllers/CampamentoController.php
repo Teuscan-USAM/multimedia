@@ -122,7 +122,10 @@ class CampamentoController extends Controller
             'mujeres' => $inscripciones->where('sexo', 'Femenino')->count(),
             'hombres' => $inscripciones->where('sexo', 'Masculino')->count(),
             'sinSexo' => $inscripciones->whereNotIn('sexo', ['Femenino', 'Masculino'])->count(),
-            'conIglesia' => $inscripciones->where('pertenece_iglesia', true)->count(),
+            'conIglesia' => $inscripciones
+                ->where('pertenece_iglesia', true)
+                ->where('departamento_catalogo_id', 7)
+                ->count(),
             'sinIglesia' => $inscripciones->where('pertenece_iglesia', false)->count(),
             'conAlergias' => $inscripciones->where('tiene_alergias', true)->count(),
             'sinAlergias' => $inscripciones->where('tiene_alergias', false)->count(),
@@ -136,6 +139,50 @@ class CampamentoController extends Controller
         $inscripcion->load('distrito.municipio.departamento');
 
         return view('modules.campamento.show', compact('inscripcion'));
+    }
+
+    public function staff2026()
+    {
+        $inscripciones = CampamentoInscripcion::query()
+            ->where('pertenece_iglesia', true)
+            ->where('departamento_catalogo_id', 7)
+            ->with([
+                'distrito.municipio.departamento',
+                'departamentoCatalogo',
+            ])
+            ->orderBy('nombre_completo')
+            ->get();
+
+        return view('modules.campamento.staff2026', [
+            'inscripciones' => $inscripciones,
+        ]);
+    }
+
+    public function mujeres()
+    {
+        return $this->inscripcionesPorSexo('Femenino', 'Mujeres');
+    }
+
+    public function hombres()
+    {
+        return $this->inscripcionesPorSexo('Masculino', 'Hombres');
+    }
+
+    private function inscripcionesPorSexo(string $sexo, string $titulo)
+    {
+        $inscripciones = CampamentoInscripcion::query()
+            ->where('sexo', $sexo)
+            ->with([
+                'distrito.municipio.departamento',
+                'departamentoCatalogo',
+            ])
+            ->orderBy('nombre_completo')
+            ->get();
+
+        return view('modules.campamento.sexo', [
+            'inscripciones' => $inscripciones,
+            'titulo' => $titulo,
+        ]);
     }
 
     public function edit(CampamentoInscripcion $inscripcion)
@@ -264,5 +311,30 @@ class CampamentoController extends Controller
             'inscripciones' => $inscripciones,
             'generadoEn' => now(),
         ])->setPaper('letter', 'portrait')->stream('lista-de-alergias.pdf');
+    }
+
+    public function churchPdf()
+    {
+        $inscripciones = CampamentoInscripcion::query()
+            ->where('pertenece_iglesia', true)
+            ->where('departamento_catalogo_id', 7)
+            ->with([
+                'distrito.municipio.departamento',
+                'departamentoCatalogo',
+            ])
+            ->orderBy('nombre_completo')
+            ->get([
+                'nombre_completo',
+                'edad',
+                'telefono',
+                'distrito_id',
+                'iglesia',
+                'departamento_catalogo_id',
+            ]);
+
+        return Pdf::loadView('modules.campamento.pdf.iglesia', [
+            'inscripciones' => $inscripciones,
+            'generadoEn' => now(),
+        ])->setPaper('letter', 'portrait')->stream('lista-personas-iglesia.pdf');
     }
 }

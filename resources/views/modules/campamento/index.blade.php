@@ -21,7 +21,7 @@
           ['label' => 'Mujeres', 'value' => $mujeres, 'class' => 'bg-danger text-white', 'icon' => 'bi-gender-female'],
           ['label' => 'Hombres', 'value' => $hombres, 'class' => 'bg-info text-white', 'icon' => 'bi-gender-male'],
           ['label' => 'Menores de edad', 'value' => $menores, 'class' => 'bg-warning text-white', 'icon' => 'bi-person-hearts'],
-          ['label' => 'Asisten a una iglesia', 'value' => $conIglesia, 'class' => 'bg-success text-white', 'icon' => 'bi-building'],
+          ['label' => 'STAFF 2026', 'value' => $conIglesia, 'class' => 'bg-success text-white', 'icon' => 'bi-building'],
           ['label' => 'No asisten a una iglesia', 'value' => $sinIglesia, 'class' => 'bg-secondary text-white', 'icon' => 'bi-building-slash'],
           ['label' => 'Con alergias', 'value' => $conAlergias, 'class' => 'bg-dark text-white', 'icon' => 'bi-exclamation-triangle'],
           ['label' => 'Primera vez', 'value' => $primeraVez, 'class' => 'bg-light text-dark', 'icon' => 'bi-person-plus'],
@@ -29,11 +29,20 @@
       @endphp
       @foreach($summaryCards as $card)
         <div class="col-6 col-md-3">
-          <div class="card h-100 mb-0 border-0 shadow-sm {{ $card['class'] }} {{ $card['label'] === 'Con alergias' ? 'position-relative' : '' }}">
+          <div class="card h-100 mb-0 border-0 shadow-sm {{ $card['class'] }} {{ in_array($card['label'], ['Mujeres', 'Hombres', 'STAFF 2026', 'Asisten a una iglesia', 'Con alergias']) ? 'position-relative' : '' }}">
             <div class="card-body text-center py-3">
               <i class="bi {{ $card['icon'] }} fs-4"></i>
               <h6 class="mt-2 mb-1">{{ $card['label'] }}</h6>
               <h2 class="mb-0">{{ $card['value'] }}</h2>
+              @if($card['label'] === 'Mujeres')
+                <a class="stretched-link" href="{{ route('campamento.mujeres') }}" aria-label="Ver lista de mujeres"></a>
+              @endif
+              @if($card['label'] === 'Hombres')
+                <a class="stretched-link" href="{{ route('campamento.hombres') }}" aria-label="Ver lista de hombres"></a>
+              @endif
+              @if(in_array($card['label'], ['STAFF 2026', 'Asisten a una iglesia']))
+                <a class="stretched-link" href="{{ route('campamento.staff2026') }}" aria-label="Ver lista STAFF 2026"></a>
+              @endif
               @if($card['label'] === 'Con alergias')
                 <a class="stretched-link" href="{{ route('campamento.alergias.pdf') }}" target="_blank" aria-label="Ver lista de alergias"></a>
               @endif
